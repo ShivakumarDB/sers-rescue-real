@@ -26,11 +26,17 @@ REGIONS = [
 #   2. Add that bot to the place's responder group, get the group chat ID.
 #   3. Paste both below for the matching place name.
 # ---------------------------------------------------------------------------
+# Telegram credentials are deployment secrets. Configure TELEGRAM_BOT_TOKEN
+# and TELEGRAM_CHAT_ID in the environment; leave them blank if not configured.
+DEFAULT_TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+DEFAULT_TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
+
 REGION_TELEGRAM_BOTS = {
-    "Mangalore": {"token": "8677599303:AAEVWJEbKckL35Fo6SAHkzA_UkYkL9H9Ey8", "chat_id": "6346700821"},
-    "Padubidri": {"token": "8677599303:AAEVWJEbKckL35Fo6SAHkzA_UkYkL9H9Ey8", "chat_id": "6346700821"},
-    "Udupi":     {"token": "8677599303:AAEVWJEbKckL35Fo6SAHkzA_UkYkL9H9Ey8", "chat_id": "6346700821"},
-    "Moodbidri": {"token": "8677599303:AAEVWJEbKckL35Fo6SAHkzA_UkYkL9H9Ey8", "chat_id": "6346700821"},
+    name: {
+        "token": os.environ.get(f"{name.upper()}_TELEGRAM_BOT_TOKEN", DEFAULT_TELEGRAM_BOT_TOKEN),
+        "chat_id": os.environ.get(f"{name.upper()}_TELEGRAM_CHAT_ID", DEFAULT_TELEGRAM_CHAT_ID),
+    }
+    for name in ("Mangalore", "Padubidri", "Udupi", "Moodbidri")
 }
 
 # name, lat_offset, lon_offset, phone

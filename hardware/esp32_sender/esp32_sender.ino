@@ -10,13 +10,24 @@
 // =====================================================
 // WIFI
 // =====================================================
-const char* WIFI_SSID = "Galaxy A14 5G ABDF";
-const char* WIFI_PASSWORD = "kaizar ram";
-// =====================================================
-// TELEGRAM
-// =====================================================
-const char* BOT_TOKEN = "8677599303:AAEVWJEbKckL35Fo6SAHkzA_UkYkL9H9Ey8";
-const char* CHAT_ID   = "6346700821";
+// Copy secrets at compile time. Do not commit real values.
+#ifndef WIFI_SSID_VALUE
+#define WIFI_SSID_VALUE "YOUR_WIFI_SSID"
+#endif
+#ifndef WIFI_PASSWORD_VALUE
+#define WIFI_PASSWORD_VALUE "YOUR_WIFI_PASSWORD"
+#endif
+#ifndef TELEGRAM_BOT_TOKEN_VALUE
+#define TELEGRAM_BOT_TOKEN_VALUE ""
+#endif
+#ifndef TELEGRAM_CHAT_ID_VALUE
+#define TELEGRAM_CHAT_ID_VALUE ""
+#endif
+
+const char* WIFI_SSID = WIFI_SSID_VALUE;
+const char* WIFI_PASSWORD = WIFI_PASSWORD_VALUE;
+const char* BOT_TOKEN = TELEGRAM_BOT_TOKEN_VALUE;
+const char* CHAT_ID = TELEGRAM_CHAT_ID_VALUE;
 
 // =====================================================
 // DEVICE IDENTITY

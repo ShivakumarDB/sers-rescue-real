@@ -15,7 +15,10 @@ import threading
 import urllib.request
 import urllib.error
 import urllib.parse
-import serial
+try:
+    import serial
+except ImportError:
+    serial = None
 from datetime import datetime, timezone
 from functools import wraps
 
@@ -33,7 +36,7 @@ STATIC_VERSION = str(int(time.time()))
 
 # Change this before any real deployment — set the ADMIN_TOKEN environment
 # variable instead of relying on the default.
-ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "admin123")
+ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
 
 # Optional: a free CARTO API key (carto.com/basemaps/apikey, no card needed,
 # 5M tile requests/month free) switches the map to CARTO's Voyager basemap,
@@ -46,24 +49,10 @@ CARTO_API_KEY = os.environ.get("CARTO_API_KEY", "")
 
 # ============================================================
 # LORA RECEIVER CONFIGURATION
-# ------------------------------------------------------------
-# This is the ONLY place the Nano's COM port is set. Either edit the
-# "COM30" default below, or (better, so you never have to touch code)
-# set the LORA_PORT environment variable before starting the app, e.g.:
-#   Windows :  set LORA_PORT=COM30 && python app.py
-#   Linux/Mac: LORA_PORT=/dev/ttyUSB0 python app.py
-#
-# lora_bridge.py is a SEPARATE, OPTIONAL script — only needed if the
-# Nano is plugged into a different computer than the one running this
-# app.py. If the Nano is plugged into this same machine, you don't need
-# lora_bridge.py at all: the LoRaReceiver below already reads the
-# Nano's serial output directly, prints every SOS (with GPS + Google
-# Maps link) to this terminal, and files the alert so it's pinned on
-# the admin map. Never point both this app and lora_bridge.py at the
-# same COM port at the same time — only one program can hold a serial
-# port open, and you'd risk double-filing the same alert.
 # ============================================================
-LORA_SERIAL_PORT = os.environ.get("LORA_PORT", "COM30")
+# This receiver is local-only. Cloud platforms do not expose USB serial
+# devices, so it stays disabled unless LORA_PORT is explicitly configured.
+LORA_SERIAL_PORT = os.environ.get("LORA_PORT", "")
 LORA_BAUDRATE = 115200
 lora_receiver = None
 lora_thread = None
@@ -515,7 +504,7 @@ def require_admin(f):
     @wraps(f)
     def wrapper(*args, **kwargs):
         token = request.headers.get("X-Admin-Token", "")
-        if token != ADMIN_TOKEN:
+        if not ADMIN_TOKEN or token != ADMIN_TOKEN:
             return jsonify({"error": "unauthorized"}), 401
         return f(*args, **kwargs)
     return wrapper
@@ -1585,19 +1574,29 @@ def api_admin_add_ambulance():
 # LoRa Receiver - Start in background thread
 # ---------------------------------------------------------------------------
 def start_lora_receiver():
-    """Start the LoRa receiver in a background thread"""
+    """Optionally start a local USB serial receiver.
+
+    Hosted Linux servers such as Render have no attached Nano/COM device.
+    In that environment, serial support is skipped and the HTTP API remains
+    fully available for ESP32 or lora_bridge.py clients.
+    """
     global lora_receiver, lora_thread
 
-    # LORA_SERIAL_PORT (top of this file) is the single source of truth
-    # for the COM port — no second env-var read here.
+    if not LORA_SERIAL_PORT:
+        print("\nℹ️  LoRa serial disabled: set LORA_PORT only on a host with a connected Nano.")
+        return False
+    if serial is None:
+        print("\n⚠️  LoRa serial disabled: pyserial is not installed.")
+        return False
+
     lora_receiver = LoRaReceiver(port=LORA_SERIAL_PORT, baudrate=LORA_BAUDRATE)
     if lora_receiver.start():
         lora_thread = threading.current_thread()
         print(f"\n📡 LoRa Receiver started on {LORA_SERIAL_PORT}")
         return True
-    else:
-        print(f"\n⚠️  LoRa Receiver failed to start on {LORA_SERIAL_PORT}. The Flask app will continue without LoRa support.")
-        return False
+
+    print(f"\n⚠️  LoRa Receiver unavailable on {LORA_SERIAL_PORT}. The Flask app will continue without LoRa support.")
+    return False
 
 
 # ---------------------------------------------------------------------------
@@ -1613,12 +1612,9 @@ if __name__ == "__main__":
     print("🚑 RESCUE DASHBOARD - FLASK APPLICATION")
     print("=" * 50)
     
-    # Start LoRa receiver (non-blocking). NOTE: the reloader is disabled
-    # below (use_reloader=False) specifically so this only runs once —
-    # Flask's debug reloader normally re-executes this whole __main__
-    # block in a second process, which would try to open the same COM
-    # port twice and fail with "Access is denied" / "port already in
-    # use" on the second attempt.
+    # Start LoRa receiver (non-blocking). The reloader is disabled so this
+    # runs once. If the COM port is unavailable or LORA_PORT is unset,
+    # the HTTP dashboard and API continue without it.
     start_lora_receiver()
     
     print("\n" + "=" * 50)
