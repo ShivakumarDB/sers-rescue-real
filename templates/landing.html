@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Emergency Response System</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=static_version) }}">
+</head>
+<body class="landing-body">
+
+<div class="landing-wrap">
+  <div class="landing-mark">&#9678;</div>
+  <h1 class="landing-title">Smart Emergency Response System</h1>
+  <p class="landing-sub">SOS &middot; GPS &middot; LoRa relay network &mdash; live dispatch for hospitals, police, and ambulances across the coastal belt.</p>
+
+  <div class="landing-cards">
+    <a class="landing-card user" href="{{ url_for('user_page') }}">
+      <div class="lc-icon">&#128094;</div>
+      <h2>I need help</h2>
+      <p>Create an account, send an SOS, find the nearest hospital or police station, and track what's happening.</p>
+      <span class="lc-cta">Continue as user &rarr;</span>
+    </a>
+
+    <a class="landing-card admin" href="{{ url_for('admin_page') }}">
+      <div class="lc-icon">&#9881;&#65039;</div>
+      <h2>Admin</h2>
+      <p>Log in with the admin passcode to manage places, hospitals, police stations, ambulances, and dispatch.</p>
+      <span class="lc-cta">Continue as admin &rarr;</span>
+    </a>
+  </div>
+
+  <p class="landing-foot">ESP32 + NEO-6M GPS + LoRa field units &middot; Flask + SQLite backend</p>
+</div>
+
+</body>
+</html>
