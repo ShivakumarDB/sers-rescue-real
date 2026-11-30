@@ -1,4 +1,3 @@
-
 """
 Main Flask Application with LoRa Receiver Integration
 Receives SOS messages from Arduino Nano and displays them in terminal
@@ -500,6 +499,11 @@ def ensure_db():
         seed.seed()
     else:
         migrate_schema()
+
+
+# Gunicorn/Render imports this module rather than executing __main__, so
+# initialize the database during import as well.
+ensure_db()
 
 
 # ---------------------------------------------------------------------------
@@ -1603,6 +1607,7 @@ if __name__ == "__main__":
     # Ensure database exists
     ensure_db()
     
+       
     # Start LoRa receiver in background
     print("\n" + "=" * 50)
     print("🚑 RESCUE DASHBOARD - FLASK APPLICATION")
